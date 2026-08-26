@@ -402,7 +402,7 @@ class TikTokClicker:
             value="random"
         ).pack(side="left", padx=5)
 
-        ttk.Label(top_opts, text="Trễ mặc định (ms):").pack(side="left", padx=(15, 5))
+        ttk.Label(top_opts, text="Trễ mặc định / Stream (ms):").pack(side="left", padx=(15, 5))
         ttk.Entry(top_opts, textvariable=self.interval_var, width=7).pack(side="left", padx=3)
 
         ttk.Label(top_opts, textvariable=self.coord_var, font=("Segoe UI", 9, "bold"), foreground="#0066cc").pack(side="right", padx=5)
@@ -627,7 +627,11 @@ class TikTokClicker:
                             lambda img=image: self.display_stream_screenshot(img)
                         )
 
-                time.sleep(0.08)  # Cập nhật ~10-12 FPS
+                try:
+                    stream_delay_ms = max(1, float(self.interval_var.get()))
+                except ValueError:
+                    stream_delay_ms = 50
+                time.sleep(stream_delay_ms / 1000.0)
 
             except Exception:
                 time.sleep(0.2)
@@ -1374,7 +1378,7 @@ class TikTokClicker:
                 outline_color = "#ffff00"
                 text_color = "#ffffff"
                 width = 3
-                size = 14
+                size = 8
             elif pt.enabled:
                 fill_color = "#00cc66"
                 outline_color = "#ffffff"
@@ -1447,7 +1451,7 @@ class TikTokClicker:
                 outline_color = "#ffff00"
                 text_color = "#ffffff"
                 width = 3
-                size = 14
+                size = 8            
             elif pt.enabled:
                 fill_color = "#00cc66"
                 outline_color = "#ffffff"
@@ -1797,12 +1801,12 @@ class TikTokClicker:
                 delay_ms = pt.delay_ms if pt.delay_ms > 0 else 50
                 try:
                     default_global = float(self.interval_var.get())
-                    if default_global > 0 and pt.delay_ms == 50:
+                    if default_global >= 0 and pt.delay_ms == 50:
                         delay_ms = default_global
                 except ValueError:
                     pass
 
-                sleep_sec = delay_ms / 1000.0
+                sleep_sec = max(0.0, delay_ms) / 1000.0
                 sleep_end = time.perf_counter() + sleep_sec
                 while self.running and time.perf_counter() < sleep_end:
                     time.sleep(min(0.01, sleep_end - time.perf_counter()))
